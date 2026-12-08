@@ -1,0 +1,844 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Peddy-Paper (In)Visível</title>
+  <style>
+    * { box-sizing: border-box; font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+    body {
+      background-color: #f4f6f8;
+      color: #2c3e50;
+      margin: 0;
+      padding: 16px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      transition: background-color 0.3s ease;
+    }
+    body.flash-erro {
+      background-color: #ef4444 !important;
+    }
+    .container {
+      background: #ffffff;
+      width: 100%;
+      max-width: 480px;
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.08);
+    }
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 2px solid #eef2f5;
+      padding-bottom: 12px;
+      margin-bottom: 20px;
+    }
+    .badge-etapa {
+      background: #e0f2fe;
+      color: #0369a1;
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-weight: bold;
+      font-size: 0.9rem;
+    }
+    .badge-pontos {
+      background: #fef3c7;
+      color: #b45309;
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-weight: bold;
+      font-size: 0.95rem;
+    }
+    h1 { font-size: 1.6rem; color: #0f172a; margin-top: 0; text-align: center; }
+    h2 { font-size: 1.25rem; margin-top: 0; color: #1e293b; }
+    p { line-height: 1.55; color: #334155; font-size: 1rem; }
+    .img-desafio {
+      width: 100%;
+      max-height: 260px;
+      object-fit: contain;
+      border-radius: 10px;
+      margin: 12px 0;
+      border: 1px solid #e2e8f0;
+      background: #f8fafc;
+    }
+    input[type="text"] {
+      width: 100%;
+      padding: 14px;
+      border: 2px solid #cbd5e1;
+      border-radius: 10px;
+      font-size: 1rem;
+      margin-top: 10px;
+      outline: none;
+    }
+    input[type="text"]:focus { border-color: #2563eb; }
+    .opcao-btn {
+      display: block;
+      width: 100%;
+      text-align: left;
+      padding: 14px;
+      margin: 10px 0;
+      background: #f8fafc;
+      border: 2px solid #cbd5e1;
+      border-radius: 10px;
+      font-size: 0.98rem;
+      cursor: pointer;
+      transition: all 0.2s;
+      color: #1e293b;
+    }
+    .opcao-btn.selecionada {
+      background: #eff6ff;
+      border-color: #2563eb;
+      font-weight: 600;
+    }
+    .grid-imagens {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      margin-top: 12px;
+    }
+    .opcao-img-btn {
+      background: #f8fafc;
+      border: 2px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 10px;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.2s;
+    }
+    .opcao-img-btn.selecionada {
+      border-color: #2563eb;
+      background: #eff6ff;
+      box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.2);
+    }
+    .opcao-img-btn img {
+      width: 100%;
+      max-height: 180px;
+      object-fit: contain;
+      border-radius: 8px;
+      display: block;
+      margin: 6px auto 0;
+    }
+    .btn-principal {
+      width: 100%;
+      padding: 15px;
+      margin-top: 16px;
+      background: #2563eb;
+      color: white;
+      border: none;
+      border-radius: 10px;
+      font-size: 1.05rem;
+      font-weight: bold;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-block;
+      text-align: center;
+    }
+    .btn-principal:active { background: #1d4ed8; }
+    .btn-secundario {
+      width: 100%;
+      padding: 13px;
+      margin-top: 10px;
+      background: #e2e8f0;
+      color: #1e293b;
+      border: none;
+      border-radius: 10px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .feedback {
+      margin-top: 14px;
+      padding: 12px;
+      border-radius: 8px;
+      font-weight: 500;
+      display: none;
+    }
+    .erro { background: #fee2e2; color: #b91c1c; display: block; }
+    .sucesso { background: #dcfce7; color: #15803d; display: block; }
+    .dica-box {
+      margin-top: 12px;
+      padding: 12px;
+      background: #fef9c3;
+      border-left: 4px solid #eab308;
+      color: #854d0e;
+      border-radius: 6px;
+      font-size: 0.92rem;
+    }
+    .caixa-intermedia {
+      background: #f0f9ff;
+      border: 1px solid #bae6fd;
+      padding: 18px;
+      border-radius: 12px;
+      margin-top: 10px;
+    }
+    .caixa-revelacao {
+      background: #fff1f2;
+      border: 1px solid #fecdd3;
+      padding: 16px;
+      border-radius: 12px;
+      margin-top: 14px;
+    }
+    .pontos-finais-num {
+      font-size: 3rem;
+      font-weight: 800;
+      color: #2563eb;
+      text-align: center;
+      margin: 10px 0;
+    }
+    .nota-redes {
+      font-size: 0.85rem;
+      color: #64748b;
+      text-align: center;
+      margin-top: 16px;
+      line-height: 1.4;
+    }
+    .btn-reset {
+      background: transparent;
+      border: none;
+      color: #94a3b8;
+      font-size: 0.78rem;
+      margin-top: 24px;
+      cursor: pointer;
+      text-decoration: underline;
+      display: block;
+      width: 100%;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <!-- Cabeçalho (escondido no ecrã inicial) -->
+  <div class="header" id="cabecalho-jogo" style="display: none;">
+    <span class="badge-etapa" id="indicador-etapa">1º Desafio</span>
+    <span class="badge-pontos" id="indicador-pontos">Pontos: 0</span>
+  </div>
+
+  <!-- Zona principal dinâmica -->
+  <div id="zona-jogo"></div>
+
+  <button class="btn-reset" id="btn-reiniciar" style="display: none;" onclick="reiniciarJogo()">Reiniciar Jogo</button>
+</div>
+
+<script>
+  // ==========================================================
+  // CONFIGURAÇÃO DE IMAGENS (DETEÇÃO AUTOMÁTICA DE EXTENSÃO)
+  // ==========================================================
+  const PASTA_IMAGENS = "imagens/";
+  const EXTENSOES_SUPORTADAS = [".jpeg", ".jpg", ".png", ".webp"];
+
+  function imgHtml(nomeBase, altTexto, classe = "img-desafio") {
+    const extensaoInicial = EXTENSOES_SUPORTADAS[0];
+    return `<img src="${PASTA_IMAGENS}${nomeBase}${extensaoInicial}" data-nome="${nomeBase}" data-idx-ext="0" alt="${altTexto}" class="${classe}" onerror="tentarProximaExtensao(this)">`;
+  }
+
+  function tentarProximaExtensao(imgEl) {
+    let idx = parseInt(imgEl.getAttribute("data-idx-ext"), 10) + 1;
+    const nomeBase = imgEl.getAttribute("data-nome");
+    if (idx < EXTENSOES_SUPORTADAS.length) {
+      imgEl.setAttribute("data-idx-ext", idx);
+      imgEl.src = `${PASTA_IMAGENS}${nomeBase}${EXTENSOES_SUPORTADAS[idx]}`;
+    } else {
+      imgEl.style.display = "none";
+    }
+  }
+
+  // Lista básica de palavrões/asneiras a bloquear no nome da equipa
+  const PALAVROES = [
+    "caralho", "foda", "foder", "puta", "merda", "cona", "pila", "piça", "pica",
+    "cabrao", "cabrão", "paneleiro", "bicha", "otario", "otário", "filho da puta",
+    "fdp", "cu", "cú", "badalhoca", "porra", "corno", "picha", "cagao", "cagão"
+  ];
+
+  // ==========================================================
+  // LISTA DOS 15 DESAFIOS
+  // ==========================================================
+  const desafios = [
+    {
+      // Índice 0 -> 1º Desafio (Parte 1 - Exploração sem pontos)
+      etapaLabel: "1º Desafio",
+      titulo: "1º Desafio",
+      tipo: "exploracao_d1"
+    },
+    {
+      // Índice 1 -> 1º Desafio (Parte 2)
+      etapaLabel: "1º Desafio",
+      titulo: "1º Desafio (Parte 2)",
+      pergunta: "Para que serve esta entrada?",
+      imagem: "cm.detalhe1",
+      tipo: "aberta",
+      palavrasChave: ["auscultadores", "auscutadores", "fones", "fone", "ouvir", "som"],
+      dica: "Dica: Pensa num acessório que ligas ao telemóvel ou computador para ouvir som sem incomodar quem está ao lado.",
+      revelacao: "A entrada é para inserir fones de ouvido, para que assim os surdos (ou pessoas com baixa visão/cegas que usam leitor de ecrã) consigam ouvir as opções e saber em que números clicaram."
+    },
+    {
+      // Índice 2 -> 2º Desafio
+      etapaLabel: "2º Desafio",
+      titulo: "2º Desafio",
+      pergunta: "No fim da rua tens uma passadeira. O que falta na passadeira para ser acessível?",
+      tipo: "multipla",
+      opcoes: [
+        "Piso tátil para cegos",
+        "Rampa para cadeirantes",
+        "Sinal sonoro para surdos",
+        "Rampa para cegos"
+      ],
+      respostaCerta: "Piso tátil para cegos",
+      revelacao: "Falta piso tátil para cegos."
+    },
+    {
+      // Índice 3 -> 3º Desafio
+      etapaLabel: "3º Desafio",
+      titulo: "3º Desafio",
+      pergunta: "Ao virar à direita, temos um passeio. Qual é o tamanho mínimo, por lei, para que uma cadeira de rodas consiga passar?",
+      imagem: "passeio",
+      tipo: "multipla",
+      opcoes: [
+        "1 metro e 20 centímetros",
+        "1 metro",
+        "80 centímetros",
+        "2 metros"
+      ],
+      respostaCerta: "1 metro e 20 centímetros",
+      revelacao: "Por lei, os passeios devem ter pelo menos 1 metro e 20 centímetros."
+    },
+    {
+      // Índice 4 -> 4º Desafio
+      etapaLabel: "4º Desafio",
+      titulo: "4º Desafio",
+      pergunta: "Analisa estas passadeiras. Já paraste para pensar como um cadeirante consegue levar o filho ao infantário em segurança se não é capaz de subir ao passeio? Na verdade, há uma rampa para subir para o passeio, mas não é para pessoas. Para que serve a rampa mais próxima?",
+      imagem: "passadeira",
+      tipo: "aberta",
+      palavrasChave: [
+        "carro", "carros", "estacionar", "estacionamento", "garagem", "garagens",
+        "veiculo", "veiculos", "automovel", "automoveis", "viatura", "viaturas", "mota", "motas"
+      ],
+      dica: "Dica: Olha para a porta ou portão que fica mesmo em frente a essa rampa no passeio. Quem é que entra ali?",
+      mensagemIntermedia: "Há rampas para entrar nas garagens, mas não para atravessar a rua. Há caminhos facilitados para os carros. Porque não para todos?",
+      revelacao: "As rampas mais próximas são todas para veículos, e não para pessoas."
+    },
+    {
+      // Índice 5 -> 5º Desafio
+      etapaLabel: "5º Desafio",
+      titulo: "5º Desafio",
+      pergunta: "Existe um lugar reservado para pessoas com deficiência na mesma rua. Quais são as acomodações feitas para estes lugares?",
+      tipo: "multipla",
+      opcoes: [
+        "a) Lugares mais próximos da entrada, com prioridade de estacionamento, mas sem necessidade de dimensões específicas.",
+        "b) Lugares mais largos, com espaço lateral de transferência, sinalização adequada e acesso rebaixado ao passeio.",
+        "c) Lugares cobertos, com iluminação reforçada e acesso exclusivo através de cartão eletrónico.",
+        "d) Lugares com piso antiderrapante e sinalização luminosa, sem necessidade de ligação acessível ao passeio.",
+        "e) Lugares maiores, obrigatoriamente localizados no interior dos parques de estacionamento e com vigilância permanente."
+      ],
+      respostaCerta: "b) Lugares mais largos, com espaço lateral de transferência, sinalização adequada e acesso rebaixado ao passeio.",
+      revelacao: "b) Lugares mais largos, com espaço lateral de transferência, sinalização adequada e acesso rebaixado ao passeio."
+    },
+    {
+      // Índice 6 -> 6º Desafio
+      etapaLabel: "6º Desafio",
+      titulo: "6º Desafio",
+      pergunta: "Mais acima, tens o posto da GNR. Como se diz «polícia» em LGP (Língua Gestual Portuguesa)?",
+      tipo: "multipla_imagem",
+      opcoes: [
+        { label: "Opção a)", img: "policia.a" },
+        { label: "Opção b)", img: "policia.b" },
+        { label: "Opção c)", img: "policia.c" }
+      ],
+      respostaCerta: "policia.c",
+      revelacao: "Opção c)",
+      revelacaoImg: "policia.c"
+    },
+    {
+      // Índice 7 -> 7º Desafio
+      etapaLabel: "7º Desafio",
+      titulo: "7º Desafio",
+      pergunta: "Qual das opções abaixo diz «bombeiro» em Braille? (lembra-te que podes pesquiar se precisares :D )",
+      tipo: "multipla_imagem",
+      opcoes: [
+        { label: "Opção a)", img: "bombeiro.a" },
+        { label: "Opção b)", img: "bombeiro.b" },
+        { label: "Opção c)", img: "bombeiro.c" }
+      ],
+      respostaCerta: "bombeiro.a",
+      revelacao: "Opção a)",
+      revelacaoImg: "bombeiro.a"
+    },
+    {
+      // Índice 8 -> 8º Desafio
+      etapaLabel: "8º Desafio",
+      titulo: "8º Desafio",
+      pergunta: "Na mesma rua também encontramos o centro de saúde. Como é que um surdo liga para o 112?",
+      tipo: "multipla",
+      opcoes: [
+        "A) Envia uma mensagem para o número 112 através de qualquer aplicação de mensagens.",
+        "B) Pede a outra pessoa que faça a chamada em seu nome, mesmo que esteja sozinha.",
+        "C) Utiliza o serviço de emergência acessível através de videochamada, com interpretação em Língua Gestual Portuguesa (LGP).",
+        "D) Envia um e-mail para os serviços de emergência, indicando a sua localização.",
+        "E) Liga normalmente para o 112 e comunica através de sons ou sinais."
+      ],
+      respostaCerta: "C) Utiliza o serviço de emergência acessível através de videochamada, com interpretação em Língua Gestual Portuguesa (LGP).",
+      revelacao: "Utiliza o serviço de emergência acessível através de videochamada, com interpretação em Língua Gestual Portuguesa (LGP)."
+    },
+    {
+      // Índice 9 -> 9º Desafio
+      etapaLabel: "9º Desafio",
+      titulo: "9º Desafio",
+      pergunta: "No território do Sobral temos o clube Monte Agraço e o Pavilhão Monte Agraço Futebol Clube, mas existem desportos adaptados para pessoas com deficiência, tal como râguebi em cadeira de rodas ou futebol para cegos. Indica uma adaptação que pode ser feita para permitir que uma pessoa com deficiência pratique desporto.",
+      tipo: "aberta",
+      palavrasChave: [
+        "alteracao", "alteracoes", "rampa", "rampas", "acessibilidade", "acessivel",
+        "roda", "rodas", "regra", "regras", "adaptada", "adaptadas", "adaptado", "sons" ,
+        "equipamento", "equipamentos", "cadeira", "cadeiras", "sino", "sinos", "som", "protese", "proteses", "adaptacoes"  
+      ],
+      dica: "Dica: Pensa no que precisa de mudar no campo (ex: rampas), no material usado (ex: cadeiras de rodas, bolas com som/sino) ou nas próprias regras do jogo.",
+      revelacao: "O desporto adaptado pode incluir alterações nas regras, nos equipamentos e nos espaços de prática, de forma a permitir a participação de pessoas com diferentes tipos de deficiência. Estas adaptações podem incluir, por exemplo, bolas sonoras, cadeiras de rodas desportivas, sinalização tátil ou percursos acessíveis."
+    },
+    {
+      // Índice 10 -> 10º Desafio
+      etapaLabel: "10º Desafio",
+      titulo: "10º Desafio",
+      pergunta: "Ao subir as escadas, encontramos uma máquina de Volta. Como é que um cego devolve as garrafas?",
+      tipo: "multipla",
+      opcoes: [
+        "a) Colocam as garrafas e recebem o talão, como todos os outros.",
+        "b) Existe uma app para os ajudar a tocar no ecrã tátil.",
+        "c) Por ser um ecrã tátil sem colunas de som ou entrada para fones, não são capazes de as entregar autonomamente."
+      ],
+      respostaCerta: "c) Por ser um ecrã tátil sem colunas de som ou entrada para fones, não são capazes de as entregar autonomamente.",
+      revelacao: "c) Por ser um ecrã tátil sem colunas de som ou entrada para fones, não são capazes de as entregar autonomamente."
+    },
+    {
+      // Índice 11 -> 11º Desafio
+      etapaLabel: "11º Desafio",
+      titulo: "11º Desafio",
+      pergunta: "Ao voltar para o centro da vila, passamos pela rodoviária. Quantos autocarros acessíveis a cadeira de rodas encontras? (coloca em forma numérica. ex: 1, 2, 3, ...)",
+      tipo: "aberta_numero",
+      dica: "Dica: Escreve apenas um número (por exemplo: 0, 1, 2...).",
+      mensagemIntermedia: "Foi difícil encontrar um autocarro acessível? Imagina teres de fazer essa procura todos os dias, sem saber se vais conseguir chegar ao teu destino."
+    },
+    {
+      // Índice 12 -> 12º Desafio
+      etapaLabel: "12º Desafio",
+      titulo: "12º Desafio",
+      pergunta: "Se continuarmos a descer a rua, encontramos uma escola de condução. Surdos podem conduzir?",
+      tipo: "multipla",
+      opcoes: [
+        "A) Sim",
+        "B) Não"
+      ],
+      respostaCerta: "A) Sim",
+      revelacao: "Sim, em Portugal as pessoas surdas podem tirar carta de condução e conduzir, desde que passem por uma avaliação médica favorável que comprove segurança na condução."
+    },
+    {
+      // Índice 13 -> 13º Desafio
+      etapaLabel: "13º Desafio",
+      titulo: "13º Desafio",
+      pergunta: "Um cego quer passar a passadeira entre a Caixa Geral de Depósitos e o café Montagreste. Como é que ele sabe que é seguro passar?",
+      tipo: "aberta",
+      palavrasChave: [
+        "sonoro", "sinal", "semaforo", "semafro", "som", "apito", "sino", "barulho", "audio"
+      ],
+      dica: "Dica: Como não consegue ver a cor verde do boneco no semáforo, ele usa a audição. O que é que o semáforo emite?",
+      revelacao: "Graças ao sinal sonoro do semáforo, os cegos conseguem ouvir quando o sinal está verde e podem passar em segurança ao ouvir o apito."
+    },
+    {
+      // Índice 14 -> 14º Desafio
+      etapaLabel: "14º Desafio",
+      titulo: "14º Desafio",
+      pergunta: "Agora que estamos numa zona de cafés e restaurantes, imagina que um surdo pediu um café e recebeu. Como se agradece em Língua Gestual Portuguesa?",
+      tipo: "multipla_imagem",
+      opcoes: [
+        { label: "Opção a)", img: "obrigado.a" },
+        { label: "Opção b)", img: "obrigado.b" },
+        { label: "Opção c)", img: "obrigado.c" }
+      ],
+      respostaCerta: "obrigado.b",
+      revelacao: "Opção b)",
+      revelacaoImg: "obrigado.b"
+    },
+    {
+      // Índice 15 -> 15º Desafio
+      etapaLabel: "15º Desafio",
+      titulo: "15º Desafio",
+      pergunta: "Continuando a lógica da zona de restauração: como é que um cego pode escolher a sua refeição autonomamente?",
+      tipo: "aberta",
+      palavrasChave: ["braille", "braile", "adaptado", "adaptados", "sonoro", "qr", "audio"],
+      dica: "Dica: Como se chama o sistema de leitura tátil com pontos em relevo usado por pessoas cegas nos menus?",
+      revelacao: "Os estabelecimentos devem ter disponíveis menus em Braille. Caso contrário, um cego não é capaz de ler o menu, o que lhe causa transtorno por não ter liberdade de ser autónomo, rever a ementa quantas vezes quiser e analisar os preços sem constrangimento; e causa também transtorno ao empregado de mesa por ter de ficar na mesa a ler tudo enquanto os restantes clientes esperam."
+    }
+  ];
+
+  // ==========================================================
+  // ESTADO DO JOGO (GUARDADO NO TELEMÓVEL)
+  // ==========================================================
+  let estado = JSON.parse(localStorage.getItem('peddy_invisivel_v1')) || {
+    iniciado: false,
+    nomeEquipa: "",
+    etapa: 0,
+    pontos: 0,
+    errosNaEtapa: 0,
+    passoD1: 1, // 1 = pergunta inicial, 2 = dica texto, 3 = mapa
+    mostrandoIntermedia: false,
+    jogoConcluido: false,
+    verPontuacaoFinal: false
+  };
+
+  let opcaoSelecionada = "";
+
+  function guardarEstado() {
+    localStorage.setItem('peddy_invisivel_v1', JSON.stringify(estado));
+  }
+
+  function normalizarTexto(texto) {
+    return texto
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .trim();
+  }
+
+  function contemAsneira(texto) {
+    const limpo = normalizarTexto(texto);
+    const palavras = limpo.split(/[\s.,!?;:_-]+/);
+    return PALAVROES.some(asneira => {
+      const aNorm = normalizarTexto(asneira);
+      return palavras.includes(aNorm) || (aNorm.length > 3 && limpo.includes(aNorm));
+    });
+  }
+
+  function piscarFundoVermelho() {
+    document.body.classList.add('flash-erro');
+    setTimeout(() => {
+      document.body.classList.remove('flash-erro');
+    }, 1000);
+  }
+
+  // ==========================================================
+  // RENDERIZAÇÃO DOS ECRÃS
+  // ==========================================================
+  function renderizar() {
+    const zona = document.getElementById('zona-jogo');
+    const header = document.getElementById('cabecalho-jogo');
+    const btnReset = document.getElementById('btn-reiniciar');
+    opcaoSelecionada = "";
+
+    // 1. ECRÃ INICIAL
+    if (!estado.iniciado) {
+      header.style.display = "none";
+      btnReset.style.display = "none";
+      zona.innerHTML = `
+        <h1>Peddy-Paper (In)Visível</h1>
+        <p>Bem-vindo ao nosso Peddy-Paper (In)Visível, desenvolvido pelo <strong>Projeto (In)Visíveis</strong>.</p>
+        <p>Para começares o desafio, confirma que estás na <strong>Praça Dr. Eugénio Dias</strong>, onde se encontra o primeiro desafio.</p>
+        <p style="background:#f8fafc; padding:12px; border-radius:10px; font-size:0.93rem; border-left:4px solid #2563eb;">
+          <strong>Lembrete:</strong> É possível que não saibas as respostas todas, por isso não tenhas vergonha se precisares de pesquisar ou pedir ajuda. O objetivo é divertires-te e aprenderes coisas novas.
+        </p>
+        <label style="font-weight:bold; display:block; margin-top:16px;">Nome do Jogador ou Equipa:</label>
+        <input type="text" id="input-nome-equipa" placeholder="Escreve aqui o nome da equipa..." autocomplete="off">
+        <div id="erro-inicio" class="feedback"></div>
+        <button class="btn-principal" onclick="comecarJogo()">Estou na Praça Dr. Eugénio Dias — Começar!</button>
+      `;
+      return;
+    }
+
+    btnReset.style.display = "block";
+
+    // 2. ECRÃ FINAL (PARABÉNS -> PONTUAÇÃO)
+    if (estado.jogoConcluido) {
+      header.style.display = "none";
+      if (!estado.verPontuacaoFinal) {
+        zona.innerHTML = `
+          <div style="text-align:center; padding: 16px 0;">
+            <div style="font-size:3rem;">🎉</div>
+            <h1>PARABÉNS!</h1>
+            <p style="font-size:1.1rem;">Completaste o <strong>Peddy-Paper (In)Visível</strong>.</p>
+            <p>Estás pronto para ver quantos pontos conseguiste?</p>
+            <button class="btn-principal" onclick="mostrarPontuacaoFinal()">Ver a minha pontuação</button>
+          </div>
+        `;
+      } else {
+        zona.innerHTML = `
+          <div style="text-align:center; padding: 10px 0;">
+            <p style="font-size:0.95rem; text-transform:uppercase; letter-spacing:1px; color:#64748b; margin-bottom:4px;">Equipa / Jogador</p>
+            <h1 style="margin-bottom:16px;">${escapeHTML(estado.nomeEquipa)}</h1>
+            <p style="margin-bottom:0; font-weight:600;">Pontuação Total:</p>
+            <div class="pontos-finais-num">${estado.pontos} pts</div>
+            <p class="nota-redes">
+              Tira um print e envia-nos para as redes sociais para te habilitares a receber um prémio, caso tenhas ficado no top 3!
+            </p>
+            <a href="https://forms.gle/CpdX4fXo3jCvScDf7" target="_blank" rel="noopener noreferrer" class="btn-principal" style="margin-top:20px;">
+              Ainda não acabou
+            </a>
+          </div>
+        `;
+      }
+      return;
+    }
+
+    // 3. ECRÃ DOS DESAFIOS
+    header.style.display = "flex";
+    const desafio = desafios[estado.etapa];
+    document.getElementById('indicador-etapa').innerText = desafio.etapaLabel;
+    document.getElementById('indicador-pontos').innerText = `Pontos: ${estado.pontos}`;
+
+    // Se estiver a mostrar uma mensagem intermédia (Desafio 4 ou 11)
+    if (estado.mostrandoIntermedia) {
+      zona.innerHTML = `
+        <h2>${desafio.titulo} — Concluído!</h2>
+        <div class="caixa-intermedia">
+          <p style="font-size:1.08rem; font-weight:500; color:#0c4a6e; margin:0;">
+            "${desafio.mensagemIntermedia}"
+          </p>
+        </div>
+        <button class="btn-principal" onclick="avancarAposIntermedia()">Continuar</button>
+      `;
+      return;
+    }
+
+    // CASO ESPECIAL: 1º DESAFIO (PARTE 1 - CAIXA MULTIBANCO)
+    if (desafio.tipo === "exploracao_d1") {
+      if (estado.passoD1 === 1) {
+        zona.innerHTML = `
+          <h2>1º Desafio</h2>
+          <p>Encontra esta caixa de multibanco na lateral da Câmara Municipal.</p>
+          ${imgHtml("cm.geral", "Caixa multibanco na lateral da Câmara")}
+          <p><strong>Encontraste?</strong></p>
+          <button class="btn-principal" onclick="irParaParte2D1()">Sim</button>
+          <button class="btn-secundario" onclick="mudarPassoD1(2)">Não</button>
+        `;
+      } else if (estado.passoD1 === 2) {
+        zona.innerHTML = `
+          <h2>1º Desafio</h2>
+          <p>Se estiveres de frente para o edifício azul e com o coreto atrás de ti, então deves entrar na rua da direita, e encontrarás a caixa de multibanco.</p>
+          <p><strong>Encontraste?</strong></p>
+          <button class="btn-principal" onclick="irParaParte2D1()">Sim</button>
+          <button class="btn-secundario" onclick="mudarPassoD1(3)">Não</button>
+        `;
+      } else {
+        zona.innerHTML = `
+          <h2>1º Desafio</h2>
+          <p>Segue a indicação no mapa abaixo para encontrares a caixa de multibanco:</p>
+          ${imgHtml("cm.mapa", "Mapa para a caixa multibanco")}
+          <button class="btn-principal" onclick="irParaParte2D1()">Encontrei a caixa de multibanco</button>
+        `;
+      }
+      return;
+    }
+
+    // DESAFIOS NORMAIS (1 Parte 2 até ao 15)
+    let html = `<h2>${desafio.titulo}</h2>`;
+    html += `<p>${desafio.pergunta}</p>`;
+
+    if (desafio.imagem) {
+      html += imgHtml(desafio.imagem, "Imagem do desafio");
+    }
+
+    // Se atingiu 10 erros, revela a resposta e bloqueia novas tentativas
+    if (estado.errosNaEtapa >= 10) {
+      html += `
+        <div class="caixa-revelacao">
+          <p style="color:#9f1239; font-weight:bold; margin-top:0;">Atingiste o limite de 10 tentativas! Aqui fica a resposta:</p>
+          <p style="margin-bottom:0; color:#1e293b;">${desafio.revelacao}</p>
+          ${desafio.revelacaoImg ? imgHtml(desafio.revelacaoImg, "Resposta correta") : ''}
+        </div>
+        <button class="btn-principal" onclick="avancarAposRevelacao()">Aprendi algo novo. Próxima pergunta</button>
+      `;
+      zona.innerHTML = html;
+      return;
+    }
+
+    // Inputs de resposta
+    if (desafio.tipo === "aberta" || desafio.tipo === "aberta_numero") {
+      const placeholder = desafio.tipo === "aberta_numero" ? "Escreve o número aqui..." : "Escreve aqui a tua resposta...";
+      html += `<input type="text" id="resposta-texto" placeholder="${placeholder}" autocomplete="off">`;
+    } else if (desafio.tipo === "multipla") {
+      desafio.opcoes.forEach((op, idx) => {
+        html += `<button class="opcao-btn" id="op-${idx}" onclick="selecionarOpcao(${idx}, '${op.replace(/'/g, "\\'")}')">${op}</button>`;
+      });
+    } else if (desafio.tipo === "multipla_imagem") {
+      html += `<div class="grid-imagens">`;
+      desafio.opcoes.forEach((op, idx) => {
+        html += `
+          <div class="opcao-img-btn" id="op-img-${idx}" onclick="selecionarOpcaoImg(${idx}, '${op.img}')">
+            <strong>${op.label}</strong>
+            ${imgHtml(op.img, op.label, "")}
+          </div>
+        `;
+      });
+      html += `</div>`;
+    }
+
+    // Dica após 3 erros nas perguntas abertas
+    if (estado.errosNaEtapa >= 3 && desafio.dica) {
+      html += `<div class="dica-box">${desafio.dica}</div>`;
+    }
+
+    html += `
+      <button class="btn-principal" onclick="verificarResposta()">Submeter Resposta</button>
+      <div id="mensagem-feedback" class="feedback"></div>
+    `;
+
+    zona.innerHTML = html;
+  }
+
+  // ==========================================================
+  // FUNÇÕES DE INTERAÇÃO
+  // ==========================================================
+  function comecarJogo() {
+    const input = document.getElementById('input-nome-equipa').value.trim();
+    const erroDiv = document.getElementById('erro-inicio');
+
+    if (!input) {
+      erroDiv.className = 'feedback erro';
+      erroDiv.innerText = "Por favor, escreve o nome do jogador ou da equipa antes de começar.";
+      return;
+    }
+
+    if (contemAsneira(input)) {
+      erroDiv.className = 'feedback erro';
+      erroDiv.innerText = "Esse nome não é permitido! Escolhe um nome adequado para a equipa.";
+      return;
+    }
+
+    estado.nomeEquipa = input;
+    estado.iniciado = true;
+    guardarEstado();
+    renderizar();
+  }
+
+  function mudarPassoD1(passo) {
+    estado.passoD1 = passo;
+    guardarEstado();
+    renderizar();
+  }
+
+  function irParaParte2D1() {
+    estado.etapa = 1; // Avança para a Parte 2 do 1º Desafio
+    estado.errosNaEtapa = 0;
+    guardarEstado();
+    renderizar();
+  }
+
+  function selecionarOpcao(idx, valor) {
+    document.querySelectorAll('.opcao-btn').forEach(b => b.classList.remove('selecionada'));
+    document.getElementById(`op-${idx}`).classList.add('selecionada');
+    opcaoSelecionada = valor;
+  }
+
+  function selecionarOpcaoImg(idx, imgCode) {
+    document.querySelectorAll('.opcao-img-btn').forEach(b => b.classList.remove('selecionada'));
+    document.getElementById(`op-img-${idx}`).classList.add('selecionada');
+    opcaoSelecionada = imgCode;
+  }
+
+  function verificarResposta() {
+    const desafio = desafios[estado.etapa];
+    const feedback = document.getElementById('mensagem-feedback');
+    let acertou = false;
+
+    if (desafio.tipo === "aberta") {
+      const val = document.getElementById('resposta-texto').value;
+      if (!val.trim()) return;
+      const textoLimpo = normalizarTexto(val);
+      acertou = desafio.palavrasChave.some(chave => textoLimpo.includes(normalizarTexto(chave)));
+    } else if (desafio.tipo === "aberta_numero") {
+      const val = document.getElementById('resposta-texto').value;
+      if (!val.trim()) return;
+      // Aceita qualquer resposta que contenha pelo menos um algarismo (0-9)
+      acertou = /\d/.test(val);
+    } else if (desafio.tipo === "multipla" || desafio.tipo === "multipla_imagem") {
+      if (!opcaoSelecionada) return;
+      acertou = (opcaoSelecionada === desafio.respostaCerta);
+    }
+
+    if (acertou) {
+      // +20 pontos se acertar à 1ª tentativa (0 erros), +10 se já tiver errado antes
+      const ganho = (estado.errosNaEtapa === 0) ? 20 : 10;
+      estado.pontos += ganho;
+      document.getElementById('indicador-pontos').innerText = `Pontos: ${estado.pontos}`;
+
+      feedback.className = 'feedback sucesso';
+      feedback.innerText = `Correto! +${ganho} pontos!`;
+
+      setTimeout(() => {
+        if (desafio.mensagemIntermedia) {
+          estado.mostrandoIntermedia = true;
+          guardarEstado();
+          renderizar();
+        } else {
+          avancarEtapa();
+        }
+      }, 1000);
+
+    } else {
+      estado.pontos -= 5;
+      estado.errosNaEtapa += 1;
+      guardarEstado();
+
+      piscarFundoVermelho();
+      document.getElementById('indicador-pontos').innerText = `Pontos: ${estado.pontos}`;
+
+      if (estado.errosNaEtapa >= 10) {
+        renderizar(); // Mostra imediatamente a revelação da resposta
+      } else {
+        // Se chegou aos 3 erros numa pergunta aberta, re-renderiza para mostrar a dica
+        if (estado.errosNaEtapa === 3 && desafio.dica) {
+          renderizar();
+          const novoFeedback = document.getElementById('mensagem-feedback');
+          novoFeedback.className = 'feedback erro';
+          novoFeedback.innerText = `Resposta errada (-5 pts). Tentativa ${estado.errosNaEtapa} de 10.`;
+        } else {
+          feedback.className = 'feedback erro';
+          feedback.innerText = `Resposta errada (-5 pts). Tentativa ${estado.errosNaEtapa} de 10.`;
+        }
+      }
+    }
+  }
+
+  function avancarAposIntermedia() {
+    estado.mostrandoIntermedia = false;
+    avancarEtapa();
+  }
+
+  function avancarAposRevelacao() {
+    avancarEtapa();
+  }
+
+  function avancarEtapa() {
+    estado.etapa += 1;
+    estado.errosNaEtapa = 0;
+    if (estado.etapa >= desafios.length) {
+      estado.jogoConcluido = true;
+    }
+    guardarEstado();
+    renderizar();
+  }
+
+  function mostrarPontuacaoFinal() {
+    estado.verPontuacaoFinal = true;
+    guardarEstado();
+    renderizar();
+  }
+
+  function reiniciarJogo() {
+    if (confirm("Tens a certeza que queres reiniciar o jogo todo e voltar ao início?")) {
+      localStorage.removeItem('peddy_invisivel_v1');
+      location.reload();
+    }
+  }
+
+  function escapeHTML(str) {
+    return str.replace(/[&<>'"]/g, tag => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;'
+    }[tag]));
+  }
+
+  // Arranca a aplicação
+  renderizar();
+</script>
+
+</body>
+</html>
